@@ -48,7 +48,7 @@ public class Main {
         System.out.println("Archivo de entrada encontrado: " + ARCHIVO_ENTRADA);
         System.out.println("Iniciando procesamiento...\n");
 
-        ///  ------------------------------------
+        /// -----------------------------------------
         // PASO 3: Aquí se implementaría la lógica de lectura del CSV, validación de datos,
         // para poder acceder a ellas después (en el caso de mover el archivo)
 
@@ -60,6 +60,8 @@ public class Main {
         int lineasProcesadas = 0;
         int lineasValidas = 0;
         int lineasInvalidas = 0;
+
+        boolean procesoExitoso = false; // Variable para imdicar si el proceso fue con exito o no, se usara para escribir el resumen de kilos al final del proceso, solo si el proceso fue exitoso, es decir, no hubo errores fatales que impidieran completar el procesamiento del archivo.
 
         ///  PASO 4: try-with-resources para manejar la apertura y cierre automático de archivos
         /// Esta es la forma CORRECTA y MODERNA de trabajar con archivos en Java.
@@ -146,10 +148,40 @@ public class Main {
                             linea, numeroLinea, escritorValidos, escritorErrores
                     );
 
-
-
-
+                    // Acumulacion de resultados
+                    //Si es true entra en el if, si esfalse entra en el else
+                    if (resultado.esValida) {
+                        lineasValidas++;
+                        //Acumulamos los kilos validos para el resumen final
+                        totalKilos += resultado.kilos;
+                    } else {
+                        lineasInvalidas++;
+                    }
                 }
+
+                ///  === FIN DEL BUCLE LECTURA ===
+                // Escribimos el resumen de kilos en el archivo de texto
+
+                procesoExitoso = true;
+
+                // Cerramos la sesion en el log de errores
+                escritorErrores.println("=================================================");
+                escritorErrores.println("--- Procesamiento finalizado: " + LocalDateTime.now().format(formato) + " ---");
+                escritorErrores.println("Total líneas procesadas: " + lineasProcesadas);
+                escritorErrores.println("Líneas válidas: " + lineasValidas);
+                escritorErrores.println("Líneas inválidas: " + lineasInvalidas);
+                escritorErrores.println("Total kilos procesados: " + totalKilos);
+                escritorErrores.println("=================================================");
+
+
+                /// Mensaje en consola con el resultado
+                System.out.println("\n=== Resumen del procesamiento ===");
+                System.out.println("Total líneas procesadas: " + lineasProcesadas);
+                System.out.println("Líneas válidas: " + lineasValidas);
+                System.out.println("Líneas inválidas: " + lineasInvalidas);
+                System.out.println("Total kilos procesados: " + totalKilos);
+
+
             } catch (Exception e) {
                 escritorErrores.println("ERROR FATAL: Ocurrió un error inesperado durante el procesamiento.");
                 escritorErrores.println("Detalles del error: " + "Línea de error " + numeroLinea + e.getMessage());
@@ -162,7 +194,7 @@ public class Main {
     }
 
     private static void verificarEstructuraCarpetas() {
-        /// IMPORTANTE: File solo represnta la RUTA, no abre ni crea nada todavía
+        /// IMPORTANTE: File solo representa la RUTA, no abre ni crea nada todavía
         File carpetaDatos = new File("datos");
 
         if (!carpetaDatos.exists() || !carpetaDatos.isDirectory()) {
@@ -263,6 +295,7 @@ public class Main {
      * @param lineaOriginal   la linea original del CSV que causo el error
      * @param motivo          El motivo del error (descripcion clara del problema encontrado)
      */
+    /// ----- FUNCION ----
     private static void registrarError(PrintWriter escritorErrores, int numeroLinea, String lineaOriginal, String motivo) {
         DateTimeFormatter formato = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss");
         String timestamp = LocalDateTime.now().format(formato);
